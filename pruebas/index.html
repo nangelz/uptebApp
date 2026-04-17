@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Divs desde Archivos JSON</title>
+    <style>
+      /* Estilo para los divs */
+      .archivo-div {
+        cursor: pointer;
+        padding: 10px;
+        border: 1px solid #ccc;
+        margin-bottom: 10px;
+      }
+
+      /* Estilo para la tabla de objetos */
+      .objeto-tabla {
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .objeto-tabla th,
+      .objeto-tabla td {
+        padding: 8px;
+        border-bottom: 1px solid #ddd;
+        text-align: left;
+      }
+
+      .objeto-tabla th {
+        background-color: #f2f2f2;
+      }
+
+      /* Estilo para el modal */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+      }
+
+      .modal-content {
+        background-color: #fff;
+        max-width: 600px;
+        margin: 20px auto;
+        padding: 20px;
+        border-radius: 5px;
+      }
+
+      .close-button {
+        float: right;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="contenedor"></div>
+
+    <div id="modal" class="modal">
+      <div class="modal-content">
+        <span class="close-button" onclick="cerrarModal()">×</span>
+        <div id="tabla-modal"></div>
+      </div>
+    </div>
+
+    <script>
+      document.addEventListener("DOMContentLoaded", async () => {
+        const archivosJson = ["archivo1.json", "archivo2.json"]; // Lista de nombres de archivos .json
+
+        const contenedor = document.getElementById("contenedor");
+
+        for (const archivo of archivosJson) {
+          try {
+            const response = await fetch(archivo);
+            const data = await response.json();
+
+            const div = document.createElement("div");
+            div.classList.add("archivo-div");
+
+            // Mostrar solo el nombre del archivo como título (sin extensión ni ruta)
+            const titulo = document.createElement("h2");
+            titulo.textContent = archivo.replace(/\.[^.]+$/, ""); // Eliminar la extensión
+            div.appendChild(titulo);
+
+            div.addEventListener("click", () => {
+              mostrarModal(data);
+            });
+
+            contenedor.appendChild(div);
+          } catch (error) {
+            console.error(`Error al cargar ${archivo}:`, error);
+          }
+        }
+      });
+
+      function mostrarModal(data) {
+        const tablaModal = document.getElementById("tabla-modal");
+        tablaModal.innerHTML = ""; // Limpiar contenido previo
+
+        // Crear la tabla de objetos
+        const tabla = document.createElement("table");
+        tabla.classList.add("objeto-tabla");
+
+        // Encabezados de la tabla
+        const encabezados = Object.keys(data[0]);
+        const encabezadosRow = document.createElement("tr");
+        encabezados.forEach((encabezado) => {
+          const th = document.createElement("th");
+          th.textContent = encabezado;
+          encabezadosRow.appendChild(th);
+        });
+        tabla.appendChild(encabezadosRow);
+
+        // Filas de datos
+        data.forEach((objeto) => {
+          const fila = document.createElement("tr");
+          encabezados.forEach((encabezado) => {
+            const td = document.createElement("td");
+            td.textContent = objeto[encabezado];
+            fila.appendChild(td);
+          });
+          tabla.appendChild(fila);
+        });
+
+        tablaModal.appendChild(tabla);
+        document.getElementById("modal").style.display = "block";
+      }
+
+      function cerrarModal() {
+        document.getElementById("modal").style.display = "none";
+      }
+    </script>
+  </body>
+</html>

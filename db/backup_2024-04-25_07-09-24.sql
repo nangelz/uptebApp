@@ -1,0 +1,11 @@
+INSERT INTO info_user (infoUs_id, user_id, name_us, user_lastname) VALUES ('5', '1', 'jose', 'Castrillo');
+INSERT INTO info_user (infoUs_id, user_id, name_us, user_lastname) VALUES ('6', '2', 'Jose Angel', 'Castrillo Zamora');
+INSERT INTO info_user (infoUs_id, user_id, name_us, user_lastname) VALUES ('7', '3', 'edwar', 'camacho');
+INSERT INTO permission (perm_id, perm_mod, perm_desc) VALUES ('1', 'USR', 'Get users');
+INSERT INTO permission (perm_id, perm_mod, perm_desc) VALUES ('2', 'USR', 'Delete users');
+INSERT INTO permission (perm_id, perm_mod, perm_desc) VALUES ('3', 'USR', 'Save users');
+INSERT INTO roles (role_id, role_code, role_name, role_descripcion) VALUES ('1', 'ADM', 'Administrador', 'superuser');
+INSERT INTO roles (role_id, role_code, role_name, role_descripcion) VALUES ('2', 'USR', 'usuario', 'Usuarios normales');
+INSERT INTO users (user_id, username, role_id, user_email, user_password, fecha_alta, status_user) VALUES ('1', 'admin', '1', 'nangeljosue8@gmail.com', '$2y$10$i0TN4EkNSM9e6zecCOKFpOQflC9HfwyRVGkWvZ4WTcAs3EvtwN58y', '2024-04-24 21:52:00', 'activo');
+INSERT INTO users (user_id, username, role_id, user_email, user_password, fecha_alta, status_user) VALUES ('2', 'joseangel', '2', 'nangeljosue8@gmail.com', '$2y$10$AppzKXCv0gSX.frUZULZjeBlZ9gJpagrWGb.dmw9rdV/MwrQNDGJe', '2024-04-24 21:52:01', 'activo');
+INSERT INTO users (user_id, username, role_id, user_email, user_password, fecha_alta, status_user) VALUES ('3', 'edwardito', '1', 'shadow@gmail.com', '$2y$10$8blGN9NpcVW5HaL76b94M.bTINd9ULuFPuiEu535ziNUdQSb1Capm', '2024-04-25 00:37:47', 'activo');

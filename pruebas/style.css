@@ -1,0 +1,7 @@
+/* Estilo para los divs */
+.persona {
+    cursor: pointer;
+    padding: 10px;
+    border: 1px solid #ccc;
+    margin-bottom: 10px;
+}

@@ -1,0 +1,58 @@
+[
+  {
+    "ID": "1",
+    "nombre": "carlo",
+    "edad": 22,
+    "cedula": "27.345.534",
+    "telefono": "04128766574"
+  },
+  {
+    "ID": "2",
+    "nombre": "emeli",
+    "edad": 18,
+    "cedula": "29.654.234",
+    "telefono": "04123982345"
+  },
+  {
+    "ID": "3",
+    "nombre": "jose",
+    "edad": 26,
+    "cedula": "27.346.534",
+    "telefono": "04128762374"
+  },
+  {
+    "ID": "4",
+    "nombre": "andrea",
+    "edad": 18,
+    "cedula": "29.123.234",
+    "telefono": "04162382345"
+  },
+  {
+    "ID": "5",
+    "nombre": "miguel",
+    "edad": 21,
+    "cedula": "31.345.534",
+    "telefono": "04128766574"
+  },
+  {
+    "ID": "6",
+    "nombre": "angel",
+    "edad": 24,
+    "cedula": "29.654.004",
+    "telefono": "04240982345"
+  },
+  {
+    "ID": "7",
+    "nombre": "carolina",
+    "edad": 28,
+    "cedula": "24.355.534",
+    "telefono": "04128116574"
+  },
+  {
+    "ID": "8",
+    "nombre": "jorge",
+    "edad": 23,
+    "cedula": "28.654.234",
+    "telefono": "04167652345"
+  }
+]
