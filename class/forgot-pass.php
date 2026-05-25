@@ -1,5 +1,7 @@
 <?php 
   
+  // Clase heredada para funcionalidades de recuperación de contraseña.
+  // Nota: este archivo parece contener lógica de ejemplo / legado.
   require_once ("security.php");
 
   class forgot extends security_us {

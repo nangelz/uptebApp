@@ -1,3 +1,10 @@
+/*
+  style.css
+  Estilos para la página principal de inicio de sesión y registro.
+  Controla la apariencia del formulario, los paneles laterales y la animación
+  entre el modo de "iniciar sesión" y "registrarse".
+*/
+
 @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@200;300;400;500;600;700;800&display=swap");
 
 :root{

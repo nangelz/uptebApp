@@ -1,5 +1,6 @@
 /* globals Chart:false, feather:false */
 
+// Script de estadísticas que dibuja un gráfico de ejemplo usando Chart.js.
 (function () {
   'use strict'
 

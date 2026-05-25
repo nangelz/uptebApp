@@ -1,70 +1,73 @@
 <?php
-require_once ("../header.php");
-require_once ("header.php");
-require_once ("../footer.php");
-require_once ("../class/User.php");
-require_once("../autoload.php");
-
+// Página de administración que muestra la lista de usuarios.
+// Permite al administrador activar o desactivar cuentas y editar o eliminar usuarios.
+require_once __DIR__ . '/../autoload.php';
+require_once __DIR__ . '/../header.php';
+require_once __DIR__ . '/header.php';
 ?>
-       <main>
-          </div>
-          <div class="table-data">
-				<div class="order">
-					<div class="head">
-          <h1 class="h2">Usuarios</h1>
-						<i class='bx bx-search' ></i>
-						<i class='bx bx-filter' ></i>
-					</div>
-					<table>
-						<thead>
-							<tr>
-              <tr>
-                  <th scope="col"><input type="text" hidden="" ></th>
-                  <th scope="col">Nombre</th>
-                  <th scope="col">Apellido</th>
-                  <th scope="col">Email</th>
-                  <th scope="col">Role</th>
-                  <th scope="col">Estado</th>
-                  <th scope="col">Acciones</th>
-                </tr>
-							</tr>
-						</thead>
-						<tbody>
-            <?php 
-            $sql = "SELECT * FROM users AS us JOIN info_user AS inf ON us.user_id = inf.user_id JOIN roles AS rol ON us.role_id = rol.role_id";   
-            $view = $obj->mostrarDatos($sql);
-            
-            foreach ($view as $row){?>
+<main>
+    <div class="table-data">
+        <div class="order">
+            <div class="head">
+                <h1 class="h2">Usuarios</h1>
+                <i class='bx bx-search'></i>
+                <i class='bx bx-filter'></i>
+            </div>
+            <table>
+                <thead>
                     <tr>
-                    <td><input type="text" hidden="" value="<?php echo $row['user_id'] ?>" name="id"/>  </td>
-                    <td><?php echo $row['name_us'];?></td>
-                    <td><?php echo $row['user_lastname'];?></td>
-                    <td><?php echo $row['user_email'];?></td>
-                    <td><?php echo $row['role_name'];?>
-                    </td>
-                    <td>
-                        <form id="estadoForm<?php echo $row['user_id']?>" action="../functions/process_status_user.php" method="POST" >
-                          <input type="hidden" name="user_id" value="<?php echo $row['user_id'];?>">
-                          <input class="switch "type="checkbox" id="estadoCheckbox<?php echo $row['user_id']?>" name="status" <?php echo ($row['status_user'] == 'activo')?'checked': ''; ?> >
-                        </form>
-                    </td>
-                  <script>
-                      document.getElementById('estadoCheckbox<?php echo $row['user_id'];?>').addEventListener('click', function(){
-                      document.getElementById('estadoForm<?php echo $row['user_id']; ?>').submit();  
-                      this.disable = true;
-                    });
-                  </script>
-                    <td><a href="../class/eliminar.php?id=<?php echo $row['user_id']?>" 
-                  name="eliminar"
-                  value='borrar'><img src="../assets/img/icons8-delete-100.png" alt=""> </a>
-                  
-                <a href="editar.php?id=<?php echo $row['user_id']?>" 
-                  name="editar"
-                  value='actualizar'> <img src="../assets/img/icons8-actualizar-16.png" alt=""> </a></td>
+                        <th></th>
+                        <th>Nombre</th>
+                        <th>Apellido</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
                     </tr>
-                    <?php }?>
-						</tbody>
-					</table>
-				</div>
-                </div>
-        </main>
+                </thead>
+                <tbody>
+                    <?php
+                    try {
+                        $rows = $users->view_users();
+                    } catch (RuntimeException $e) {
+                        echo '<tr><td colspan="7">No se puede acceder a la base de datos: ' . htmlspecialchars($e->getMessage()) . '</td></tr>';
+                        $rows = [];
+                    }
+
+                    foreach ($rows as $row): ?>
+                    <tr>
+                        <td><input type="hidden" value="<?= $row['user_id'] ?>" name="id" /></td>
+                        <td><?= htmlspecialchars($row['name_us']) ?></td>
+                        <td><?= htmlspecialchars($row['user_lastname']) ?></td>
+                        <td><?= htmlspecialchars($row['user_email']) ?></td>
+                        <td><?= htmlspecialchars($row['role_name']) ?></td>
+                        <td>
+                            <form id="estadoForm<?= $row['user_id'] ?>" action="../functions/process_status_user.php" method="POST">
+                                <input type="hidden" name="user_id" value="<?= $row['user_id'] ?>">
+                                <input class="switch" type="checkbox" id="estadoCheckbox<?= $row['user_id'] ?>" name="status" <?= ($row['status_user'] === 'activo') ? 'checked' : '' ?> >
+                            </form>
+                        </td>
+                        <td>
+                            <a href="../controller/delete_user.php?id=<?= $row['user_id'] ?>" title="Eliminar"><img src="<?= BASE_URL ?>/assets/img/icons8-delete-100.png" alt="Eliminar"></a>
+                            <a href="editar.php?id=<?= $row['user_id'] ?>" title="Editar"><img src="<?= BASE_URL ?>/assets/img/icons8-actualizar-16.png" alt="Editar"></a>
+                        </td>
+                    </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</main>
+</section>
+<script>
+    document.querySelectorAll('[id^="estadoCheckbox"]').forEach(function(checkbox) {
+        checkbox.addEventListener('click', function() {
+            var form = document.getElementById('estadoForm' + this.id.replace('estadoCheckbox', ''));
+            if (form) {
+                form.submit();
+                this.disabled = true;
+            }
+        });
+    });
+</script>
+<?php require_once __DIR__ . '/../footer.php'; ?>

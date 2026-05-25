@@ -1,5 +1,6 @@
 <?php
-// Cargar la biblioteca FPDF (debes descargarla e incluirla en tu proyecto)
+// Generador de PDF de ejemplo usando la librería FPDF.
+// Crea un archivo con una tabla de muestra y lo ofrece para descarga.
 require('../assets/fpdf/fpdf.php');
 
 // Crear una nueva instancia de la clase FPDF

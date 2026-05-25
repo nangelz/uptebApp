@@ -1,15 +1,18 @@
 <?php
+// Controlador que recibe el formulario de inicio de sesión.
+// Usa la clase de seguridad para validar usuario y contraseña.
+require_once __DIR__ . '/../autoload.php';
 
-  require_once ("../class/User.php");
-  require_once("../autoload.php");
-  
-  $username = $_POST["username"];
-  $password = $_POST["password"];
+$username = $sanity->sanity($_POST['username'] ?? '');
+$password = $sanity->sanity($_POST['password'] ?? '');
 
-
-  $sanity->sanity($username);
-  $sanity->sanity($password);
-  $sanity->encriptar_pass($password);
-
-  $security->login($username,$password);
-
+try {
+    $security->login($username, $password);
+} catch (RuntimeException $e) {
+    http_response_code(503);
+    echo 'Servicio temporalmente no disponible: ' . htmlspecialchars($e->getMessage());
+    exit;
+} catch (Exception $e) {
+    echo 'Ocurrió un error en el inicio de sesión';
+    exit;
+}

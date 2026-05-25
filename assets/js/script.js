@@ -1,3 +1,5 @@
+// Código de interacción general para el panel de administración y usuario.
+// Controla el menú lateral, el modo oscuro y la búsqueda responsiva.
 const allSideMenu = document.querySelectorAll('#sidebar .side-menu.top li a');
 
 allSideMenu.forEach(item=> {

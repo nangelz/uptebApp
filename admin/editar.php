@@ -1,101 +1,72 @@
 <?php
-  require_once "../autoload.php";
-  require_once "../header.php";
-  require_once "header.php";
+// Página de edición de usuario para el administrador.
+// Carga los datos del usuario solicitado y muestra un formulario para actualizar su información.
+require_once __DIR__ . '/../autoload.php';
+require_once __DIR__ . '/../header.php';
+require_once __DIR__ . '/header.php';
 
-  $id= $_GET['id'];
-  $sql = "SELECT * FROM users AS us JOIN info_user AS inf ON us.user_id = inf.user_id JOIN roles AS rol ON us.role_id = rol.role_id WHERE us.user_id = $id ";
-  $con = $conn->conexion($sql);
-  $result= mysqli_query($con,$sql);
-  $data= mysqli_fetch_row($result); 
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$errorMessage = null;
+$user = null;
+
+try {
+    if ($id) {
+        $user = $users->view_user($id);
+    }
+} catch (RuntimeException $e) {
+    $errorMessage = $e->getMessage();
+}
+
+if (!$id || !$user) {
+    if ($errorMessage) {
+        echo '<div class="alert">No se puede cargar el usuario: ' . htmlspecialchars($errorMessage) . '</div>';
+        require_once __DIR__ . '/../footer.php';
+        exit;
+    }
+
+    header('Location: ../admin/users.php');
+    exit;
+}
 ?>
-
-
-<link
-      rel="stylesheet"
-      href="https://stackpath.bootstrapcdn.com/bootswatch/4.5.2/cosmo/bootstrap.min.css"
-    />
-
-</head>
-  <body>
-
+<main>
     <div class="container">
-      <!-- APPLICATION -->
       <div id="App" class="row pt-5">
-        <!-- FORM -->
         <div class="col-md-4">
           <div class="card">
             <div class="card-header">
-              <h4>Agregar usuarios</h4>
+              <h4>Editar usuario</h4>
             </div>
-            <form action="../class/actualizar.php" method="post" class="card-body">
-             <input type="text" hidden="" value="<?php echo $id ?>" name="id"/>  
-             <input type="text" hidden="" value="<?php echo $data[2] ?>" name="rol_id"/>        
+            <form action="../controller/update_user.php" method="post" class="card-body">
+              <input type="hidden" name="id" value="<?= $user['user_id'] ?>" />
+              <input type="hidden" name="role_name" value="<?= $user['role_id'] ?>" />
+              <input type="hidden" name="return_url" value="../admin/users.php" />
               <div class="form-group">
-                <input
-                  type="text"
-                  name="username"
-                  placeholder="nombre de usuario"
-                  class="form-control"
-                  value="<?php echo $data[1]?>"
-                />
+                <input type="text" name="username" placeholder="nombre de usuario" class="form-control" value="<?= htmlspecialchars($user['username']) ?>" />
               </div>
               <div class="form-group">
-                <input
-                  type="text"
-                  name="name"
-                  placeholder="nombre"
-                  class="form-control"
-                  value="<?php echo $data[9]?>"
-                />
+                <input type="text" name="name" placeholder="nombre" class="form-control" value="<?= htmlspecialchars($user['name_us']) ?>" />
               </div>
               <div class="form-group">
-                <input
-                  type="text"
-                  name="lastname"
-                  placeholder="Apellido"
-                  class="form-control"
-                  value="<?php echo $data[10]?>"
-                />
+                <input type="text" name="lastname" placeholder="Apellido" class="form-control" value="<?= htmlspecialchars($user['user_lastname']) ?>" />
               </div>
               <div class="form-group">
-                <input
-                  type="password"
-                  name="password"
-                  placeholder="password"
-                  class="form-control"
-                  value="<?php echo $data[4]?>"
-                />
+                <input type="password" name="password" placeholder="Nueva contraseña (opcional)" class="form-control" />
               </div>
               <div class="form-group">
-                <input
-                  type="email"
-                  name="email"
-                  placeholder="Correo electronico"
-                  class="form-control"
-                   value="<?php echo $data[3]?>"
-                />
+                <input type="email" name="email" placeholder="Correo electronico" class="form-control" value="<?= htmlspecialchars($user['user_email']) ?>" />
               </div>
               <div class="form-group">
-              <select name="role_name" class="form-control">
-                <option value=1>Administrador</option>
-                <option value=2 >usuario</option>
-            </select>
+                <select name="role_name" class="form-control">
+                  <option value="1" <?= $user['role_id'] == 1 ? 'selected' : '' ?>>Administrador</option>
+                  <option value="2" <?= $user['role_id'] == 2 ? 'selected' : '' ?>>Usuario</option>
+                </select>
               </div>
-              <input
-                type="submit"
-                value="actualizar"
-                class="btn btn-primary btn-block"
-              />
+              <input type="submit" value="Actualizar" class="btn btn-primary btn-block" />
             </form>
           </div>
         </div>
-
-
-        </div>
       </div>
     </div>
-
-
-  </body>
-</html>
+</main>
+</section>
+<?php require_once __DIR__ . '/../footer.php'; ?>

@@ -1,23 +1,26 @@
 <?php
+// Controlador que recibe preguntas de seguridad desde la configuración del usuario.
+// Guarda las preguntas y respuestas asociadas al usuario conectado.
+require_once __DIR__ . '/../autoload.php';
 
-  require_once ("../class/User.php");
-  require_once ("../class/roles.php");
-  require_once("../autoload.php");
-  
+if (empty($_SESSION['userId'])) {
+    header('Location: ' . BASE_URL . '/index.php');
+    exit;
+}
 
-  $quest1= $_POST['quest1'];
-  $quest2= $_POST['quest2'];
-  $answer1= $_POST['answer1'];
-  $answer2= $_POST['answer2'];
-  $id= $_SESSION["userId"];
+$quest1 = $sanity->sanity($_POST['quest1'] ?? '');
+$quest2 = $sanity->sanity($_POST['quest2'] ?? '');
+$answer1 = $sanity->sanity($_POST['answer1'] ?? '');
+$answer2 = $sanity->sanity($_POST['answer2'] ?? '');
+$id = $_SESSION['userId'];
 
-  $sanity_answer1=$sanity->sanity($answer1);
-  $sanity_answer2=$sanity->sanity($answer2);
-
-try { 
-
-  $users->add_quest($id,$quest1,$quest2,$sanity_answer1,$sanity_answer2);
-  echo "preguntas registrada";	
-  } catch (Exception $e) {
-    echo "Lo siento, no se pudo hacer el registro";	
-  }
+try {
+    $users->add_quest($id, $quest1, $quest2, $answer1, $answer2);
+    echo 'Preguntas registradas';
+} catch (RuntimeException $e) {
+    http_response_code(503);
+    echo 'Servicio temporalmente no disponible: ' . htmlspecialchars($e->getMessage());
+    exit;
+} catch (Exception $e) {
+    echo 'Lo siento, no se pudo hacer el registro';
+}

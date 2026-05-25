@@ -1,90 +1,53 @@
 <?php
+// Importa un archivo SQL cargado por el administrador.
+// Usa el archivo para crear la base de datos y ejecutar su contenido.
+require_once __DIR__ . '/config.php';
 
-function createOrCheckDatabase() {
-    $servername = "localhost";
-    $username = "root";
-    $password = "";
-
-    try {
-        $conn = new PDO("mysql:host=$servername", $username, $password);
-        $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-
-        // Verificar si la base de datos existe
-        $sql = "SHOW DATABASES LIKE 'uptebapp'";
-        $result = $conn->query($sql);
-
-        if ($result->rowCount() == 0) {
-            // La base de datos no existe, crearla
-            $sqlCreateDB = "CREATE DATABASE uptebapp";
-            $conn->exec($sqlCreateDB);
-            
-            echo "<script>
-                        alert('Base de datos creada correctamente desde el archivo' $nombre_archivo);
-                        window.location = '../admin/database.php';
-                    </script>";
-        }       
-        } catch (PDOException $e) {
-            echo "Error: " . $e->getMessage();
-        }
-   }
-
-
-// Llama a la función
-createOrCheckDatabase();
-
-if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    if (isset($_FILES["archivo_sql"]) && $_FILES["archivo_sql"]["error"] == 0) {
-        $archivo_temporal = $_FILES["archivo_sql"]["tmp_name"];
-        $nombre_archivo = $_FILES["archivo_sql"]["name"];
-
-        // Verifica si el archivo tiene extensión .sql
-        if (pathinfo($nombre_archivo, PATHINFO_EXTENSION) == "sql") {
-            // Conecta a la base de datos (reemplaza con tus propios datos de conexión)
-            $host = "localhost";
-            $usuario = "root";
-            $contrasena = "";
-            $base_de_datos = "uptebapp";
-
-            $conexion = new mysqli($host, $usuario, $contrasena, $base_de_datos);
-
-            if ($conexion->connect_error) {
-                die("Error de conexión: " . $conexion->connect_error);
-            }
-
-            // Lee el contenido del archivo SQL
-            $contenido_sql = file_get_contents($archivo_temporal);
-
-            // Ejecuta las sentencias SQL
-            if ($conexion->multi_query($contenido_sql)) {
-                   
-            } else {
-                echo "<script>
-                        alert('Error al ejecutar las sentencias SQL: '. $conexion->error );
-                        window.location = '../admin/database.php';
-                    </script>";   
-            }
-
-            // Cierra la conexión
-            $conexion->close();
-        } else {
-            echo "<script>
-                        alert('El archivo debe tener extensión .sql');
-                        window.location = '../admin/database.php';
-                    </script>";
-        }
-    } else {
-        echo "<script>
-                        alert('Error al cargar el archivo');
-                        window.location = '../admin/database.php';
-                    </script>";
-    }
-
-} else {
-echo "<script>
-            alert('La base de datos 'uptebapp' ya existe.');
-            window.location = '../admin/database.php';
-        </script>";
+function showAlertAndRedirect($message) {
+    $escaped = addslashes($message);
+    echo "<script>alert('{$escaped}');window.location = '../admin/database.php';</script>";
+    exit;
 }
 
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    showAlertAndRedirect('Solo se permiten solicitudes POST.');
+}
 
+if (!isset($_FILES['archivo_sql']) || $_FILES['archivo_sql']['error'] !== UPLOAD_ERR_OK) {
+    showAlertAndRedirect('Error al cargar el archivo SQL.');
+}
+
+$nombre_archivo = $_FILES['archivo_sql']['name'];
+if (pathinfo($nombre_archivo, PATHINFO_EXTENSION) !== 'sql') {
+    showAlertAndRedirect('El archivo debe tener extensión .sql.');
+}
+
+$archivo_temporal = $_FILES['archivo_sql']['tmp_name'];
+$sql = file_get_contents($archivo_temporal);
+if ($sql === false) {
+    showAlertAndRedirect('No se pudo leer el archivo SQL.');
+}
+
+try {
+    $dsn = 'mysql:host=' . DB_HOST . ';charset=' . DB_CHARSET;
+    $options = [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+    ];
+
+    if (defined('PDO::MYSQL_ATTR_MULTI_STATEMENTS')) {
+        $options[PDO::MYSQL_ATTR_MULTI_STATEMENTS] = true;
+    }
+
+    $pdo = new PDO($dsn, DB_USER, DB_PASSWORD, $options);
+    $pdo->exec('CREATE DATABASE IF NOT EXISTS `' . DB_NAME . '` CHARACTER SET ' . DB_CHARSET . ' COLLATE ' . DB_CHARSET . '_general_ci');
+    $pdo->exec('USE `' . DB_NAME . '`');
+    $pdo->exec($sql);
+
+    showAlertAndRedirect("Archivo SQL importado correctamente: $nombre_archivo");
+} catch (PDOException $e) {
+    showAlertAndRedirect('Error al ejecutar el archivo SQL: ' . $e->getMessage());
+} catch (Exception $e) {
+    showAlertAndRedirect('Error inesperado: ' . $e->getMessage());
+}
 ?>

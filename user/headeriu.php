@@ -1,4 +1,4 @@
-
+<!-- Encabezado parcial para las páginas de usuario. --><!-- Encabezado de usuario autenticado: muestra la barra lateral y protege las páginas de acceso directo. -->
 <body>
 
 

@@ -1,3 +1,9 @@
+/*
+  style2.css
+  Estilos globales para el panel de usuario y administrador.
+  Define el diseño de la barra lateral, navegación, contenido principal y tablas.
+*/
+
 @import url('https://fonts.googleapis.com/css2?family=Lato:wght@400;700&family=Poppins:wght@400;500;600;700&display=swap');
 
 * {

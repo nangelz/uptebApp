@@ -1,5 +1,6 @@
 <?php
-
+// Funciones auxiliares de seguridad y saneamiento de datos.
+// Aquí se guardan herramientas simples para proteger texto y contraseñas.
   class Security {
   	
   	function encriptar_pass($password){

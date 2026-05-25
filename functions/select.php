@@ -1,46 +1,32 @@
 <?php
-require_once ("../db/conect.php");
+// Genera una tabla HTML con los usuarios registrados.
+// Usa la clase User para obtener la lista, y muestra un mensaje si no puede conectarse a la DB.
+require_once __DIR__ . '/../autoload.php';
 
-$sql= "SELECT users.user_id, users.username,users.role_id,users.user_email,users.status_user, 
-info_user.infoUs_id, info_user.user_id, info_user.name_us, info_user.user_lastname, roles.role_id,
-roles.role_code, roles.role_name FROM users INNER JOIN info_user INNER JOIN roles";
-$viewus= $this->pdo->prepare($sql);
-$viewus->execute();
-$view=$viewus->fetch(PDO::FETCH_ASSOC);
-// $conn = mysqli_connect("localhost", "root", "", "uptebapp");
-$output= '';
-// $sql = "SELECT * FROM users INNER JOIN info_user INNER JOIN roles";
-// $result = mysqli_query($connect,$sql);
-$output .='
-<table class="table table-striped table-sm">
-<thead>
-  <tr>
-    <th scope="col">ID</th>
-    <th scope="col">Nombre</th>
-    <th scope="col">Apellido</th>
-    <th scope="col">Email</th>
-    <th scope="col">Role</th>
-    <th scope="col">Estado</th>
-    <th scope="col">Acciones</th>
-  </tr>
-</thead>';
+try {
+    $rows = $users->view_users();
+} catch (RuntimeException $e) {
+    // Mostrar mensaje de error amigable en la tabla cuando la DB no esté disponible
+    echo '<div class="alert">No se puede acceder a la base de datos: ' . htmlspecialchars($e->getMessage()) . '</div>';
+    return;
+}
 
-        $output .= '
-      
-        <tbody>
-        '.<?php foreach($view AS $row){?>.'
-            <tr>
-            <td>'.<?php echo $view['user_id'];?>.'</td>
-            <td>.'<?php echo $view['name_us'];?>.'</td>
-            <td>.'<?php echo $view['user_lastname'];?>.'</td>
-            <td>.'<?php echo $view['user_email'];?>.'</td>
-            <td>.'<?php echo $view['role_name'];?>.'</td>
-            <td>.'<?php echo $view['status_user'];?>.'</td>
-            <td>
-              <button name="btn-delete" id="btn_delete"
-            </td>
-            </tr>
-            '.<?php };?>.'
-      </tbody>
-    </table>';
+$output = '<table class="table table-striped table-sm">\n<thead>\n  <tr>\n    <th scope="col">ID</th>\n    <th scope="col">Nombre</th>\n    <th scope="col">Apellido</th>\n    <th scope="col">Email</th>\n    <th scope="col">Role</th>\n    <th scope="col">Estado</th>\n    <th scope="col">Acciones</th>\n  </tr>\n</thead>\n<tbody>\n';
+
+foreach ($rows as $row) {
+    $output .= '<tr>' .
+        '<td>' . htmlspecialchars($row['user_id']) . '</td>' .
+        '<td>' . htmlspecialchars($row['name_us']) . '</td>' .
+        '<td>' . htmlspecialchars($row['user_lastname']) . '</td>' .
+        '<td>' . htmlspecialchars($row['user_email']) . '</td>' .
+        '<td>' . htmlspecialchars($row['role_name']) . '</td>' .
+        '<td>' . htmlspecialchars($row['status_user']) . '</td>' .
+        '<td><a href="../controller/delete_user.php?id=' . urlencode($row['user_id']) . '">Eliminar</a></td>' .
+    '</tr>\n';
+}
+
+$output .= '</tbody>\n</table>\n';
+
+echo $output;
+
 ?>

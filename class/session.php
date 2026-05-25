@@ -22,6 +22,8 @@
   // 	}
   // }
 
+// Clase para manejar la sesión del usuario de forma sencilla.
+// Permite crear, leer, actualizar y borrar valores guardados en la sesión.
 class SessionManager {
     public function __construct() {
         // Inicializar la sesión si aún no está iniciada

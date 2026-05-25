@@ -1,3 +1,9 @@
+/*
+  switch.css
+  Estilos para interruptores tipo toggle usados en formularios.
+  Controla el aspecto del switch activado/desactivado.
+*/
+
 .switch {
     position: relative;
     height: 1.5rem;

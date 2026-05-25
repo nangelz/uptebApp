@@ -1,4 +1,6 @@
 <?php
+// Configuración básica de la conexión a la base de datos.
+// Ajusta estos valores según tu servidor MySQL.
 
 define ("DB_HOST","localhost");
 define ("DB_NAME", "uptebapp");
